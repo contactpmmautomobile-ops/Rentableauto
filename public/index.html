@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rentableauto : prix maximum d'achat d'un véhicule d'occasion</title>
+<meta name="description" content="Rentableauto calcule la marge réelle et le prix d'achat maximum d'un véhicule d'occasion, pour les professionnels.">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#f8f5ee;--panel:#fffefb;--line:#ddd6c7;--ink:#16150f;--mute:#5a564b;--gold:#80600f;--goldf:#cfa544;--ok:#1d6f3a;--warn:#9a5a00;--bad:#a3241c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+h2{font-size:30px;margin:0 0 12px}h3{font-size:21px;margin:0 0 8px}
+a{color:var(--gold)}
+header{padding:12px max(3vw,16px) 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.brand{font:700 32px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);text-decoration:none}.brand span{color:var(--gold)}
+.meter{font-size:14px;color:var(--mute)}.meter b{color:var(--ink)}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
+nav a{flex:none;padding:10px 12px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a.on{background:var(--goldf);color:#16150f}
+main{padding:22px max(3vw,16px) 48px;max-width:1280px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stackc>.card+.card,.gap{margin-top:16px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px 12px;align-items:end}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+input.ia,select.ia{border-color:var(--goldf);background:#fdf6e2}
+input.miss,select.miss{border-color:var(--warn);border-style:dashed}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:20px;min-height:20px;margin:0;flex:none;accent-color:var(--gold)}
+button,.btn{display:inline-block;font:600 15px/1.6 Barlow,sans-serif;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--goldf);background:var(--goldf);color:#16150f;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{background:#dcb558}
+button:disabled{opacity:.5;cursor:default}
+button.ghost,.btn.ghost{background:transparent;border-color:var(--goldf)}
+button.ghost:hover{background:#fdf6e2}
+button.sm{min-height:44px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sb{justify-content:space-between}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.v-ok{color:var(--ok)}.v-warn{color:var(--warn)}.v-bad{color:var(--bad)}
+.verdict{font:700 clamp(38px,6vw,60px)/1 "Barlow Condensed",sans-serif}
+.ruler{position:relative;height:92px;margin:16px 0 4px}
+.zone{position:absolute;top:34px;height:16px}
+.mk{position:absolute;top:22px;width:2px;height:40px;background:var(--ink)}.mk.g{background:var(--gold);width:3px}
+.mk span{position:absolute;white-space:nowrap;font-size:14px;font-weight:600;transform:translateX(-50%);left:1px}
+.mk.t span{top:-22px}.mk.b span{top:42px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 14px;margin:14px 0}
+.kpi{border-top:2px solid var(--goldf);padding-top:6px}
+.kpi b{display:block;font:700 29px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}.kpi small{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.alert{padding:10px 12px;background:#fbeed8;border:1px solid #e6cd9f;border-radius:8px;margin:8px 0;font-size:15px}
+.alert.bad{background:#fbe6e2;border-color:#e6b5ae}.alert.ok{background:#e6f2e8;border-color:#b4d5bb}
+.hb{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.6em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.hb i{display:block;height:18px;border-radius:3px;min-width:2px}.hb b{text-align:right;white-space:nowrap}
+.bar{position:relative;height:18px;background:#efeadd;border-radius:3px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}.bar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+ul{padding-left:18px;margin:6px 0 0}li{margin:5px 0}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs button{padding:0;border:0;min-height:0;background:none;line-height:0}.thumbs img{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(8px,3vw,40px) 0 clamp(28px,4vw,52px)}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.02}.hero p{font-size:18px;max-width:34em}
+.demo{background:#16150f;color:#f8f5ee;border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.demo .hint,.demo label{color:#cfc8b6}.demo .mk{background:#fff}.demo .mk.g{background:var(--goldf)}
+.demo .v-ok{color:#74d393}.demo .v-warn{color:#f2bb62}.demo .v-bad{color:#f59084}
+.demo input[type=range]{accent-color:var(--goldf);padding:0;background:none;border:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 32px;margin-bottom:44px}
+.steps div{border-top:3px solid var(--goldf);padding-top:10px}.steps p{margin:0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.price{font:700 38px/1 "Barlow Condensed",sans-serif}.price small{font-size:18px}
+.plan.hl{border:2px solid var(--goldf);background:#fdf6e2}
+.soon{color:var(--mute);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);max-width:520px;width:calc(100% - 32px)}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid,.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.hb{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.2em}}
+@media(max-width:600px){#rep tr{display:flex;flex-wrap:wrap;gap:6px;align-items:end;border-bottom:1px solid var(--line);padding:8px 0}#rep td{border:0;padding:0}#rep td:first-child{flex:1 0 100%}}
+@media(prefers-reduced-motion:no-preference){.mk,.zone{transition:left .2s,width .2s}}
+.auth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;max-width:900px}
+.auth label{margin-bottom:10px}
+#bar{padding:10px max(3vw,16px);background:#fbe6e2;border-bottom:1px solid #e6b5ae}
+footer{padding:20px max(3vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer a{margin-right:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="brand" href="#accueil">Rentable<span>auto</span></a><div class="row"><div class="meter" id="meter"></div><button class="ghost sm" id="out" hidden>Se déconnecter</button><a class="btn" id="in" href="#connexion">Se connecter</a></div></div>
+  <nav id="nav" aria-label="Pages"><a href="#accueil">Accueil</a><a href="#recherches">Recherches</a><a href="#analyse">Analyse</a><a href="#comparer">Comparer</a><a href="#combos">Combos</a><a href="#suivis">Suivis</a><a href="#apres-vente">Après-vente</a><a href="#historique">Historique</a><a href="#reglages">Réglages</a></nav>
+</header>
+<div id="bar" role="alert" hidden></div>
+<main>
+
+<section class="view" id="v-accueil">
+  <div class="hero">
+    <div><h1>Le prix maximum à payer, avant d'acheter</h1>
+      <p>Rentableauto calcule la marge réelle d'un véhicule d'occasion : travaux, transport, TVA sur marge, frais. Vous savez s'il faut acheter, négocier ou passer.</p>
+      <div class="row"><a class="btn" href="#recherches">Analyser une annonce</a><a class="btn ghost" href="#offres">Voir les offres</a></div></div>
+    <div class="demo"><div id="h-out"></div>
+      <label>Faites varier le prix demandé<input id="h-prix" type="range" min="6500" max="11500" step="100" value="9200"></label>
+      <p class="hint">Exemple fictif : Peugeot 308 1.2 PureTech, 98 000 km.</p></div>
+  </div>
+  <div class="steps">
+    <div><h3>Collez l'annonce</h3><p>Texte et photos de Leboncoin, AUTO1 ou autre. Le formulaire se remplit, les défauts deviennent des lignes de réparation chiffrées.</p></div>
+    <div><h3>Lisez le verdict</h3><p>Prix de vente, bénéfice net, prix d'achat maximum, arguments de négociation et conseils.</p></div>
+    <div><h3>Suivez vos achats</h3><p>À acheter, à négocier, déjà acheté : puis comparez l'estimation à la vente réelle.</p></div>
+  </div>
+  <div id="offres">
+    <h2>Offres</h2><p id="fond" class="hint" style="margin:-6px 0 12px"></p>
+    <div class="plans">
+      <div class="card plan"><h3>Découverte</h3><div class="price">0 €</div><ul><li>5 analyses par mois</li><li>Test de fiabilité sur vos ventes passées, illimité</li><li>Suivi de 5 véhicules en stock</li></ul></div>
+      <div class="card plan"><h3>Crédits</h3><div class="price">19 € <small>les 10</small></div><ul><li>Sans abonnement, valables 12 mois</li><li>Pour les petits volumes et les garages</li><li>Toutes les fonctions de l'analyse</li></ul></div>
+      <div class="card plan hl"><h3>Standard</h3><div class="price">39 € HT <small>/mois</small></div><ul><li>Analyses illimitées, import inclus</li><li>Suivi du stock et de la marge réelle</li><li>Alertes stock dormant et prix plancher</li><li>Export comptable, comparateur, mobile</li><li>Ou 390 € HT par an (2 mois offerts)</li></ul></div>
+      <div class="card plan"><h3>Pro</h3><div class="price">99 € HT <small>/mois</small></div><ul><li>Tout le Standard</li><li>Combinaisons d'achat selon la trésorerie</li><li>3 utilisateurs</li><li class="soon">Bientôt : lots d'enchères, analyse en lot, export vers votre logiciel de gestion</li></ul></div>
+    </div>
+    <p class="hint">Le paiement en ligne n'est pas encore ouvert.</p>
+    <div class="grid gap">
+      <div class="card"><h3>Membres fondateurs</h3><ul><li>Tarif bloqué à vie pour les 100 premiers abonnés de chaque offre</li><li>Satisfait ou remboursé pendant 30 jours</li><li>Ligne directe avec la fondatrice, marchande VO dans l'Aisne</li><li>Parrainage : 1 mois offert pour vous et votre confrère</li></ul></div>
+      <div class="card"><h3>Nos engagements</h3><ul><li>Vos données d'achat ne sont ni revendues ni partagées. Les statistiques de marché anonymes demandent votre accord.</li><li>Export et suppression à tout moment.</li><li>Un partenaire ne peut jamais modifier un chiffre ni un verdict.</li><li>Chaque estimation est expliquée et corrigeable.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-recherches">
+  <div class="row sb" style="margin-bottom:12px"><h2 style="margin:0">Recherches</h2><div class="row"><button class="ghost sm" id="new">Nouvelle recherche</button><button class="ghost sm" id="demo">Charger l'exemple</button></div></div>
+  <div class="card">
+    <h3>Remplir depuis une annonce</h3>
+    <div class="grid">
+      <div><label>Lien Leboncoin, AUTO1 ou autre<input id="a-lien" type="url" placeholder="https://"></label>
+        <label style="margin-top:10px">Photos ou captures de l'annonce<input id="ph" type="file" accept="image/*" multiple></label><div class="thumbs" id="thumbs"></div></div>
+      <label>Texte de l'annonce (sur la page : Ctrl+A, Ctrl+C, puis Ctrl+V ici)<textarea id="a-texte" placeholder="Description, caractéristiques, rapport d'essai routier AUTO1…"></textarea></label>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="fill">Remplir le formulaire</button><button class="ghost" id="stop" hidden>Arrêter</button><span class="hint" id="fill-msg" role="status" style="margin:0"></span></div>
+    <p class="hint">Leboncoin et AUTO1 bloquent la lecture d'un lien : collez le texte ou ajoutez des photos. Ils sont envoyés à notre prestataire d'IA (Anthropic) pour la lecture et ne sont pas conservés dans votre compte.</p>
+    <div id="fill-out"></div>
+  </div>
+  <div class="grid gap">
+    <div class="stackc">
+      <div class="card"><h3>Caractéristiques</h3><div class="f">
+        <label style="grid-column:1/-1">Véhicule<input id="a-label" placeholder="Marque, modèle, finition"></label>
+        <label>Année<input id="a-annee" type="number" inputmode="numeric"></label>
+        <label>Motorisation<input id="a-motorisation" placeholder="1.5 dCi 90"></label>
+        <label>Kilométrage<input id="a-km" type="number" inputmode="numeric"></label>
+        <label>Énergie<select id="a-energie"><option value="">À préciser</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Hybride rechargeable</option><option>Électrique</option><option>GPL</option><option>E85</option></select></label>
+        <label>Transmission<select id="a-transmission"><option value="">À préciser</option><option>Manuelle</option><option>Automatique</option></select></label>
+        <label>Portes<input id="a-portes" type="number" inputmode="numeric"></label>
+        <label>Places<input id="a-places" type="number" inputmode="numeric"></label>
+        <label>Crit'Air<select id="a-critair"><option value="">À préciser</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>Non classé</option></select></label>
+        <label>Accidenté<select id="a-accidente"><option value="">Non précisé</option><option>Non</option><option>Oui</option></select></label>
+        <label>Prix demandé (€)<input id="a-prix" type="number" inputmode="numeric"></label>
+        <label>Frais plateforme ou enchères (€)<input id="a-frais" type="number" inputmode="numeric"></label>
+        <label>TVA de ce véhicule<select id="a-tva"><option value="">Selon mes réglages</option><option value="marge">TVA sur marge</option><option value="recup">TVA récupérable</option></select></label>
+        <label class="chk" id="l-ht"><input type="checkbox" id="a-ht">Prix affiché hors taxes</label>
+      </div><p class="hint" id="tva-h"></p><p class="hint" id="crit-h"></p></div>
+      <div class="card"><h3>Prix de revente</h3>
+        <label>Prix d'annonces comparables, séparés par des espaces<input id="a-comps" placeholder="12490 11990 12900"></label>
+        <div class="row" style="margin-top:8px"><button class="ghost sm" id="mk">Estimer le marché</button><button class="ghost sm" id="mk-ok" hidden>J'ai vérifié ces prix</button><span class="hint" id="mk-msg" role="status" style="margin:0"></span></div>
+        <div class="f" style="margin-top:10px"><label>Ou prix de revente imposé (€)<input id="a-pvm" type="number" placeholder="vide = calcul"></label><label>Délai de revente prévu (jours)<input id="a-jours" type="number"></label></div>
+        <p class="hint" id="pv-expl"></p></div>
+    </div>
+    <div class="stackc">
+      <div class="card"><h3>Réparations</h3>
+        <p class="hint" style="margin:0 0 6px">Relevées dans l'essai routier, la description et les photos. Heures et pièces : ordres de grandeur à corriger.</p>
+        <div id="vig"></div>
+        <table><thead><tr><th>Intervention</th><th class="n">Heures</th><th class="n">Pièces €</th><th></th></tr></thead><tbody id="rep"></tbody></table>
+        <div class="row" style="margin-top:8px"><button class="ghost sm" id="add-rep">Ajouter une ligne</button></div>
+        <p class="hint" id="rep-expl"></p>
+        <label style="margin-top:10px">Préparation<select id="a-nett"><option value="0">Aucune</option><option value="1">Intérieur</option><option value="2">Extérieur</option><option value="3">Complète</option><option value="4">Detailing</option></select></label></div>
+      <div class="card"><h3>Transport</h3><div class="f">
+          <label>Votre ville<input id="u-ville"></label><label>Ville du véhicule<input id="a-ville"></label><label>Distance aller (km)<input id="a-dist" type="number"></label></div>
+        <div class="row" style="gap:4px 20px"><label class="chk"><input type="checkbox" id="a-roulant">Véhicule roulant</label><label class="chk"><input type="checkbox" id="a-plateau">Plateau</label><label class="chk"><input type="checkbox" id="a-imp">Véhicule importé</label></div>
+        <div class="row"><button class="ghost sm" id="geo" hidden>Trouver la distance</button><span id="waze"></span></div>
+        <p class="hint" id="tr-expl"></p>
+        <div class="f" id="imp-box" style="margin-top:10px"><label>Pays<select id="a-pays"><option>Allemagne</option><option>Belgique</option><option>Espagne</option><option>Pays-Bas</option><option>Italie</option><option>Luxembourg</option></select></label>
+          <label>Transport import (€)<input id="a-timp" type="number"></label><label>COC (€)<input id="a-coc" type="number"></label><label>Malus (€)<input id="a-malus" type="number"></label><label>Surcoût carte grise (€)<input id="a-cgi" type="number"></label></div></div>
+    </div>
+  </div>
+  <div class="card gap row sb"><span id="r-sum" style="font-weight:600"></span><button id="go">Voir l'analyse</button></div>
+  <div id="quota"></div>
+</section>
+
+<section class="view" id="v-analyse"><div id="an"></div></section>
+
+<section class="view" id="v-comparer"><h2>Comparer</h2><p class="hint" style="margin:-6px 0 12px">Cochez de 2 à 4 recherches enregistrées.</p><div class="card" id="c-list"></div><div class="card gap scroll" id="c-table"></div></section>
+
+<section class="view" id="v-combos"><h2>Combos : quoi acheter avec votre trésorerie</h2>
+  <div class="card f"><label>Trésorerie disponible (€)<input id="k-b" type="number" value="30000"></label><label>Délai de revente max (jours)<input id="k-j" type="number" value="60"></label><label>Objectif<select id="k-o"><option value="net">Bénéfice net total</option><option value="jour">Bénéfice par jour immobilisé</option></select></label></div>
+  <div class="card gap" id="k-res"></div></section>
+
+<section class="view" id="v-suivis"><h2>Suivis</h2><div class="row" id="t-tabs" style="margin-bottom:12px"></div><div class="card"><table class="stack"><thead><tr><th>Véhicule</th><th class="n">Prix demandé</th><th class="n">Prix max</th><th class="n">Net estimé</th><th>Date</th><th>Statut</th></tr></thead><tbody id="t-rows"></tbody></table></div><p class="hint">Passer un véhicule en « Déjà acheté » l'ajoute au stock de la page Après-vente. <span id="t-msg" role="status"></span></p></section>
+
+<section class="view" id="v-apres-vente">
+  <h2>Après-vente</h2><div class="kpis" id="s-kpis"></div>
+  <div class="card"><h3>Stock et ventes</h3><div id="s-alerts"></div><div class="scroll"><table class="stack"><thead><tr><th>Véhicule</th><th class="n">Achat</th><th class="n">Frais réels</th><th class="n">Vente</th><th class="n">Jours</th><th class="n">Net estimé</th><th class="n">Net réel</th><th class="n">Prix plancher</th><th></th></tr></thead><tbody id="s-rows"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button id="s-dl">Télécharger l'export comptable</button><button class="ghost" id="s-csv">Copier l'export</button><span class="hint" id="s-msg" style="margin:0"></span></div></div>
+  <div class="grid gap">
+    <div class="card"><h3>Fiabilité : estimation contre vente réelle</h3><p id="p-title" style="margin:0"></p><div id="p-rows"></div><p class="hint">À droite : l'outil a surestimé. À gauche : sous-estimé. Échelle ±15 %.</p></div>
+    <div class="card"><h3>Tester sur une vente passée</h3><div class="f"><label>Véhicule<input id="b-label"></label><label>Prix d'achat (€)<input id="b-pa" type="number"></label><label>Frais réels (€)<input id="b-f" type="number"></label><label>Prix de vente réel (€)<input id="b-pv" type="number"></label><label>Jours en stock<input id="b-j" type="number"></label></div>
+      <label style="margin-top:10px">Annonces comparables au moment de l'achat (€)<input id="b-comps" placeholder="9900 10490 9690"></label><div class="row" style="margin-top:10px"><button id="b-add">Comparer à l'estimation</button><span class="hint" id="b-msg" style="margin:0"></span></div></div>
+  </div>
+  <dialog id="dlg"><form method="dialog"><h3 id="dlg-t"></h3><div class="f"><label>Frais réels (€)<input id="d-f" type="number"></label><label>Date d'achat<input id="d-da" type="date"></label><label>Prix de vente réel (€)<input id="d-pv" type="number" placeholder="vide = en stock"></label><label>Date de vente<input id="d-dv" type="date"></label></div><div class="row" style="margin-top:12px"><button value="ok">Enregistrer</button><button class="ghost" value="cancel" formnovalidate>Annuler</button><button class="ghost" value="del" formnovalidate>Supprimer</button></div></form></dialog>
+</section>
+
+<section class="view" id="v-historique"><h2>Historique des recherches</h2><label style="max-width:420px;margin-bottom:12px">Chercher un véhicule<input id="q" type="search"></label><div class="card"><table class="stack"><thead><tr><th>Date</th><th>Véhicule</th><th class="n">Prix demandé</th><th class="n">Revente</th><th class="n">Net estimé</th><th>Verdict</th><th></th></tr></thead><tbody id="q-rows"></tbody></table></div></section>
+
+<section class="view" id="v-reglages"><h2>Réglages</h2><p class="hint" style="margin:-6px 0 12px">Valeurs d'exemple : mettez les vôtres, tous les calculs les utilisent.</p>
+  <div class="card" style="margin-bottom:16px"><h3>Votre régime de TVA</h3><div id="set-tva" role="radiogroup" aria-label="Régime de TVA">
+    <label class="chk"><input type="radio" name="tva" id="tva-marge" value="marge"><span><b>TVA sur marge</b> : achats à des particuliers ou à des pros vendant sur marge</span></label>
+    <label class="chk"><input type="radio" name="tva" id="tva-recup" value="recup"><span><b>TVA récupérable</b> : achats avec TVA apparente, vente avec TVA sur tout le prix</span></label>
+    <label class="chk"><input type="radio" name="tva" id="tva-franchise" value="franchise"><span><b>Franchise de TVA</b> : vous ne facturez pas et ne récupérez pas la TVA</span></label></div>
+    <p class="hint">Régime par défaut. Un même pro peut faire les deux : le choix se change véhicule par véhicule dans Recherches. Saisissez vos frais hors taxes.</p></div>
+  <div class="card f" id="set"></div>
+  <div class="grid gap"><div class="card"><h3>Compte</h3><label>Entreprise<input id="p-ent" maxlength="200"></label><label class="chk"><input type="checkbox" id="p-part"><span>Partager mes ventes de façon anonyme pour améliorer les prix de marché</span></label><p class="hint">Seuls le prix médian et le délai médian sont montrés, à partir de 5 vendeurs différents.</p><div class="row" style="margin-top:10px"><button id="p-save">Enregistrer</button><button class="ghost" id="p-exp">Exporter mes données</button><span class="hint" id="p-msg" role="status" style="margin:0"></span></div>
+    <h3 style="margin-top:20px">Supprimer mon compte</h3><label>Tapez SUPPRIMER pour effacer définitivement le compte et toutes ses données<input id="p-del" autocomplete="off"></label><div class="row" style="margin-top:8px"><button class="ghost" id="p-delb">Supprimer mon compte</button><span class="hint" id="p-dmsg" role="status" style="margin:0"></span></div></div>
+  <div class="card"><h3>Votre avis</h3><label>Ce qui manque, ce qui est faux, ce qui vous ferait payer<textarea id="fb" maxlength="5000"></textarea></label><div class="row" style="margin-top:8px"><button class="ghost" id="fb-copy">Envoyer</button><span class="hint" id="fb-msg" style="margin:0"></span></div></div></div></section>
+
+<section class="view" id="v-connexion"><h2>Votre compte</h2><p class="hint" id="co-info" style="margin:-6px 0 12px">Connectez-vous pour analyser et enregistrer vos véhicules.</p>
+  <div class="auth"><form class="card" id="f-in"><h3>Se connecter</h3><label>E-mail<input id="i-mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="i-pw" type="password" autocomplete="current-password" required></label><div class="row"><button>Se connecter</button><button type="button" class="ghost" id="i-forgot">Mot de passe oublié</button></div><p class="hint" id="i-msg" role="status"></p></form>
+  <form class="card" id="f-up"><h3>Créer un compte gratuit</h3><label>Entreprise<input id="u-ent" autocomplete="organization" maxlength="200" required></label><label>E-mail<input id="u-mail" type="email" autocomplete="username" required></label><label>Mot de passe (10 caractères minimum)<input id="u-pw" type="password" autocomplete="new-password" minlength="10" required></label><label class="chk"><input type="checkbox" id="u-ok" required><span>J'accepte les <a href="legal.html#cgu" target="_blank">conditions</a> et j'ai lu la <a href="legal.html#confidentialite" target="_blank">politique de confidentialité</a>.</span></label><button>Créer mon compte</button><p class="hint" id="u-msg" role="status"></p></form></div></section>
+<section class="view" id="v-nouveau-mot-de-passe"><h2>Nouveau mot de passe</h2><div class="auth"><form class="card" id="f-pw"><label>Nouveau mot de passe (10 caractères minimum)<input id="n-pw" type="password" autocomplete="new-password" minlength="10" required></label><button>Enregistrer</button><p class="hint" id="n-msg" role="status"></p></form></div></section>
+</main>
+<footer><a href="legal.html#mentions">Mentions légales</a><a href="legal.html#cgu">Conditions</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
